@@ -7,8 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o thyron-gui-v21.zip -d project
-      - run: chmod -R u+rwX project
+      - name: Rozpakuj
+        run: |
+          unzip -o thyron-gui-v21.zip -d project || [ $? -eq 1 ]
+          chmod -R u+rwX project
+          find project -maxdepth 3
+          echo "PROJECT_DIR=$(dirname "$(find project -name settings.gradle | head -n 1)")" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,8 +21,8 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - run: gradle build
-        working-directory: project
+        working-directory: ${{ env.PROJECT_DIR }}
       - uses: actions/upload-artifact@v4
         with:
           name: thyron-jar
-          path: project/build/libs/*.jar
+          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
