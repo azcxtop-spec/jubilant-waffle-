@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o thyron-gui-v21.zip -d project
+      - run: chmod -R u+rwX project
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
